@@ -2,18 +2,18 @@ package com.kaffeeautomat;
 
 //todo Check is it required or not
 public class Kasse {
-    private MunzenRechner rechner;
-    private DbManager db; // Die verbindung zur Datenbank
+    private final MunzenRechner rechner;
+    private final SupabaseClient supabase;
 
-    // Konstruktor mit baide Werkzeuge entgegen
-    public Kasse(MunzenRechner rechner, DbManager db) {
-        this.rechner = rechner; // Recher verbindung
-        this.db = db; // DB Verbindung
+    public Kasse(MunzenRechner rechner, SupabaseClient supabase) {
+        this.rechner = rechner;
+        this.supabase = supabase;
     }
 
-    public boolean bezahlen(String produkt, double preis, double barZahlung,  double kartenZahlung) {
-        db.speichereVerkauf(produkt, preis, barZahlung, kartenZahlung);
-
-        return true;
+    public boolean bezahlen(String produkt, double preis, Double barZahlung, Double kartenZahlung) {
+        double cash = barZahlung == null ? 0.0 : barZahlung;
+        double card = kartenZahlung == null ? 0.0 : kartenZahlung;
+        return supabase.saveSale(produkt, preis, cash, card);
     }
 }
+

@@ -7,7 +7,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.TilePane;
 
-import javax.swing.*;
 import java.util.Arrays;
 import java.util.List;
 
@@ -20,7 +19,7 @@ public class KaffeeAutomatController {
     @FXML private Button bezahlenButton;
 
     // Deine Backend-Klassen
-    private DbManager dbManager;
+    private SupabaseClient supabaseClient;
     private MunzenRechner munzenRechner;
     private Kasse kasse;
 
@@ -32,11 +31,22 @@ public class KaffeeAutomatController {
     private KaffeeAutomat aktuelleWahl;
     private double eingeworfenesGeld = 0.0;
 
-    // Diese Methode wird automatisch gestartet, wenn das Fenster öffnet
+    // Diese Methode wird automatisch gestartet, wenn das Fenster Ã¶ffnet
     @FXML
     public void initialize() {
+        this.munzenRechner = new MunzenRechner();
+        this.supabaseClient = createSupabaseClient();
+        this.kasse = new Kasse(munzenRechner, supabaseClient);
 
         setKaffeeSortesView();
+    }
+
+    private SupabaseClient createSupabaseClient() {
+        SupabaseClient client = new SupabaseClient();
+        if (!client.isConfigured() && logArea != null) {
+            logArea.appendText("Supabase configuration missing; disable the sale log until required environment variables are provided.\n");
+        }
+        return client;
     }
 
     private void setKaffeeSortesView() {
@@ -60,4 +70,6 @@ public class KaffeeAutomatController {
         System.out.println(text);
     }
 
+
 }
+
